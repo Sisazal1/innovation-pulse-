@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innovation Pulse — Behavioral OS for Innovation Culture</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-deep: #060a14;
+      --bg-surface: #0c1322;
+      --bg-elevated: #111b2e;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.07);
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-card: rgba(255,255,255,0.08);
+      --text-primary: #f0f4f8;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-teal: #14b8a6;
+      --accent-purple: #8b5cf6;
+      --accent-green: #22c55e;
+      --accent-yellow: #eab308;
+      --accent-red: #ef4444;
+      --accent-rose: #f43f5e;
+      --glass-bg: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+      --glass-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    .glass { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+    .glass-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; transition: all 0.3s ease; }
+    .glass-card:hover { background: var(--bg-card-hover); border-color: rgba(255,255,255,0.12); transform: translateY(-1px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .card-gradient { background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 100%); }
+    .text-gradient { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.3); } 50% { box-shadow: 0 0 40px rgba(59,130,246,0.6); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+    @keyframes toastIn { 0% { transform: translateX(100%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes toastOut { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+    @keyframes modalOverlay { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalContent { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
+    .animate-slideUp { animation: slideUp 0.5s ease forwards; }
+    .animate-scaleIn { animation: scaleIn 0.3s ease forwards; }
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-pulseGlow { animation: pulseGlow 2s ease-in-out infinite; }
+    .animate-streakFlame { animation: streakFlame 1.5s ease-in-out infinite; }
+    @keyframes streakFlame { 0%,100% { filter: drop-shadow(0 0 4px rgba(234,179,8,0.5)); } 50% { filter: drop-shadow(0 0 12px rgba(234,179,8,0.8)); } }
+    @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { transform: scale(1); opacity: 1; } }
+    .stagger-1 { animation-delay: 0.05s; } .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; } .stagger-4 { animation-delay: 0.2s; }
+    .role-toggle { position: relative; display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 9999px; padding: 4px; border: 1px solid rgba(255,255,255,0.08); }
+    .role-toggle-btn { position: relative; z-index: 1; padding: 8px 20px; border-radius: 9999px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; color: var(--text-muted); border: none; background: transparent; }
+    .role-toggle-btn.active { color: white; }
+    .role-toggle-slider { position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px); background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-radius: 9999px; transition: transform 0.35s cubic-bezier(0.4,0,0.2,1); z-index: 0; }
+    .role-toggle-slider.leadership { transform: translateX(100%); }
+    .pulse-fab { position: fixed; bottom: 32px; right: 32px; width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 32px rgba(59,130,246,0.4); transition: all 0.3s ease; z-index: 40; }
+    .pulse-fab:hover { transform: scale(1.1) translateY(-2px); box-shadow: 0 12px 40px rgba(59,130,246,0.6); }
+    .pulse-fab svg { width: 28px; height: 28px; color: white; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; animation: modalOverlay 0.3s ease; }
+    .modal-content { background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: 24px; padding: 32px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; animation: modalContent 0.3s ease; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+    .health-green { color: var(--accent-green); } .health-yellow { color: var(--accent-yellow); } .health-red { color: var(--accent-red); }
+    .progress-bar { height: 8px; border-radius: 9999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 9999px; transition: width 1s cubic-bezier(0.4,0,0.2,1); background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); }
+    .progress-fill.green { background: linear-gradient(90deg, var(--accent-teal), var(--accent-green)); }
+    .progress-fill.yellow { background: linear-gradient(90deg, var(--accent-yellow), #f97316); }
+    .progress-fill.red { background: linear-gradient(90deg, var(--accent-red), #ff6b6b); }
+    .pulse-indicator { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .pulse-indicator.active { background: var(--accent-green); box-shadow: 0 0 12px rgba(34,197,94,0.5); animation: pulseGlow 2s ease-in-out infinite; }
+    .pulse-indicator.warning { background: var(--accent-yellow); box-shadow: 0 0 12px rgba(234,179,8,0.5); }
+    .pulse-indicator.critical { background: var(--accent-red); box-shadow: 0 0 12px rgba(239,68,68,0.5); animation: pulseGlow 1.5s ease-in-out infinite; }
+    .node-graph { position: relative; width: 100%; height: 320px; }
+    .node-graph svg { width: 100%; height: 100%; }
+    .graph-node { cursor: pointer; transition: all 0.3s ease; }
+    .thermometer { width: 24px; height: 120px; border-radius: 12px; background: rgba(255,255,255,0.06); position: relative; overflow: hidden; }
+    .thermometer-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 12px; transition: height 1s cubic-bezier(0.4,0,0.2,1); }
+    .kpi-card { padding: 20px; border-radius: 16px; transition: all 0.3s ease; }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 12px; color: var(--text-muted); transition: all 0.2s ease; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .sidebar-link:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .sidebar-link.active { background: rgba(59,130,246,0.12); color: var(--accent-blue); }
+    .mission-card { cursor: pointer; }
+    .mission-card.completed { opacity: 0.5; }
+    .celebration-overlay { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+    .confetti-piece { position: absolute; width: 10px; height: 10px; top: -10px; border-radius: 2px; animation: confetti-fall 2.5s ease-in forwards; }
+    .toast-container { position: fixed; top: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 12px; max-width: 400px; }
+    .toast { padding: 16px 20px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-card); box-shadow: 0 12px 40px rgba(0,0,0,0.4); display: flex; align-items: flex-start; gap: 12px; animation: toastIn 0.4s ease; cursor: pointer; }
+    .toast.closing { animation: toastOut 0.3s ease forwards; }
+    .nav-link { position: relative; padding: 6px 16px; border-radius: 9999px; font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all 0.2s ease; cursor: pointer; }
+    .nav-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .nav-link.active { color: white; background: rgba(255,255,255,0.08); }
+    input, textarea, select { background: rgba(255,255,255,0.04); border: 1px solid var(--border-card); border-radius: 12px; padding: 12px 16px; color: var(--text-primary); font-size: 14px; outline: none; transition: all 0.2s ease; width: 100%; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+    .btn-primary { padding: 10px 24px; border-radius: 12px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: white; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: all 0.3s ease; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(59,130,246,0.3); }
+    .btn-secondary { padding: 10px 24px; border-radius: 12px; background: rgba(255,255,255,0.06); color: var(--text-primary); font-weight: 500; font-size: 14px; border: 1px solid var(--border-card); cursor: pointer; transition: all 0.2s ease; }
+    .view-container { animation: fadeIn 0.4s ease; }
+    @media (max-width: 768px) {
+      .sidebar-desktop { display: none; }
+      .mobile-nav { display: flex !important; }
+      .pulse-fab { bottom: 80px; right: 20px; width: 56px; height: 56px; }
+      .toast-container { left: 16px; right: 16px; top: 16px; max-width: none; }
+    }
+    @media (min-width: 769px) { .mobile-nav { display: none !important; } }
+  </style>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { deep: '#060a14', surface: '#0c1322', elevated: '#111b2e' } } } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="sticky top-0 z-30" style="background:rgba(6,10,20,0.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,0.06);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:white;">IP</div>
+          <div><div style="font-weight:600;font-size:16px;color:var(--text-primary);line-height:1.2;">Innovation Pulse</div><div style="font-size:11px;color:var(--text-muted);">Behavioral OS for Innovation Culture</div></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2" id="desktop-nav-links"></div>
+        <div class="flex items-center gap-3">
+          <div class="role-toggle" id="role-toggle">
+            <div class="role-toggle-slider" id="role-slider"></div>
+            <button class="role-toggle-btn active" data-role="contributor" onclick="switchRole('contributor')"><span style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Contributor</span></button>
+            <button class="role-toggle-btn" data-role="leadership" onclick="switchRole('leadership')"><span style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Leadership</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="flex max-w-7xl mx-auto px-4 sm:px-6" style="min-height:calc(100vh - 64px);">
+      <aside class="sidebar-desktop w-56 shrink-0 py-6 pr-6" style="border-right:1px solid rgba(255,255,255,0.06);">
+        <nav id="sidebar-nav" class="flex flex-col gap-1"></nav>
+        <div class="mt-6 pt-6" style="border-top:1px solid rgba(255,255,255,0.06);">
+          <div class="flex items-center gap-3 px-4">
+            <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-teal),var(--accent-blue));display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:white;" id="user-avatar-display">AC</div>
+            <div><div style="font-size:13px;font-weight:500;color:var(--text-primary);" id="user-name-display">Alex Chen</div><div style="font-size:11px;color:var(--text-muted);" id="user-level-display">Level 7 · 2,450 XP</div></div>
+          </div>
+        </div>
+      </aside>
+      <main class="flex-1 py-6 pl-6" id="main-content"></main>
+    </div>
+    <nav class="mobile-nav fixed bottom-0 left-0 right-0 z-30" style="background:rgba(6,10,20,0.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.06);"><div id="mobile-nav-links" class="flex items-center justify-around py-2 px-2"></div></nav>
+    <button class="pulse-fab" onclick="openPulseModal()" title="Share your pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></button>
+    <div id="modal-container"></div>
+    <div class="toast-container" id="toast-container"></div>
+    <div class="celebration-overlay" id="celebration-overlay"></div>
+  </div>
+  <script>  const STORAGE_KEY = 'innovation_pulse_data';
+  const SEED_KEY = 'innovation_pulse_seeded_v3';
+  function getStore() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; } catch { return null; } }
+  function setStore(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function rand(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
+  function daysAgo(n) { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().split('T')[0]; }
+  function fmtDate(s) { return new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+  function fmtDateFull(s) { return new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+  function timeAgo(s) { const n=new Date(),d=new Date(s),diff=n-d,m=Math.floor(diff/60000); if(m<1) return 'just now'; if(m<60) return m+'m ago'; const h=Math.floor(m/60); if(h<24) return h+'h ago'; const da=Math.floor(h/24); if(da<7) return da+'d ago'; return fmtDate(s); }
+
+  function seedData() {
+    const contributors = [
+      {id:'c1',name:'Alex Chen',avatar:'AC',xp:2450,level:7,streak:12,team:'Product',joined:'2025-09-15'},
+      {id:'c2',name:'Sarah Kim',avatar:'SK',xp:3200,level:9,streak:21,team:'Design',joined:'2025-08-01'},
+      {id:'c3',name:'Marcus Johnson',avatar:'MJ',xp:1800,level:5,streak:7,team:'Engineering',joined:'2025-10-20'},
+      {id:'c4',name:'Priya Patel',avatar:'PP',xp:4100,level:11,streak:34,team:'Research',joined:'2025-06-01'},
+      {id:'c5',name:'Lena Weber',avatar:'LW',xp:2900,level:8,streak:15,team:'Product',joined:'2025-07-15'},
+      {id:'c6',name:'Tomas Rivera',avatar:'TR',xp:1500,level:4,streak:5,team:'Engineering',joined:'2025-11-10'},
+      {id:'c7',name:'Yuki Tanaka',avatar:'YT',xp:3800,level:10,streak:28,team:'Design',joined:'2025-06-20'},
+      {id:'c8',name:'Aisha Okafor',avatar:'AO',xp:2100,level:6,streak:9,team:'Research',joined:'2025-09-01'},
+    ];
+    const missions = [
+      {id:'m1',title:'Test a New Idea',xp:50,progress:0,dueDate:'2026-06-05',collab:false,completed:false,icon:'lightbulb',desc:'Run a small experiment to validate a hypothesis'},
+      {id:'m2',title:'Collaborate Cross-Functionally',xp:75,progress:0,dueDate:'2026-06-10',collab:true,completed:false,icon:'people',desc:'Work with someone outside your primary team'},
+      {id:'m3',title:'Share a Learning',xp:30,progress:0,dueDate:'2026-05-28',collab:false,completed:false,icon:'book',desc:'Document something you learned this week'},
+      {id:'m4',title:'Update Project Progress',xp:25,progress:0,dueDate:'2026-05-25',collab:false,completed:false,icon:'chart',desc:'Log your latest progress on active initiatives'},
+      {id:'m5',title:'Mentor a Teammate',xp:100,progress:0,dueDate:'2026-06-12',collab:true,completed:false,icon:'brain',desc:'Share expertise with a colleague one-on-one'},
+      {id:'m6',title:'Run an Experiment',xp:60,progress:0,dueDate:'2026-06-02',collab:false,completed:false,icon:'flask',desc:'Design and execute a structured experiment'},
+      {id:'m7',title:'Attend a Workshop',xp:40,progress:0,dueDate:'2026-06-08',collab:true,completed:false,icon:'calendar',desc:'Participate in a team workshop'},
+      {id:'m8',title:'Write a Retrospective',xp:35,progress:0,dueDate:'2026-05-30',collab:false,completed:false,icon:'pencil',desc:'Reflect on what worked and what could improve'},
+    ];
+    const initiatives = [
+      {id:'i1',name:'Project Aurora',desc:'Innovation Lab for emerging tech',progress:78,health:'green',team:['c1','c2','c5'],start:'2026-01-15',
+        milestones:[{n:'Research & Discovery',done:true,d:'2026-02-15',p:100},{n:'Prototype Development',done:true,d:'2026-03-20',p:100},{n:'User Testing',done:true,d:'2026-04-25',p:100},{n:'Iteration & Refinement',done:false,d:'',p:60},{n:'Launch Preparation',done:false,d:'',p:15}],
+        checklist:[{t:'Complete user research',d:true},{t:'Build prototype',d:true},{t:'Run A/B tests',d:true},{t:'Analyze feedback data',d:false},{t:'Finalize solution design',d:false},{t:'Prepare launch materials',d:false}]},
+      {id:'i2',name:'Cross-Functional Workshops',desc:'Bridging teams through learning',progress:45,health:'yellow',team:['c3','c4','c8'],start:'2026-02-01',
+        milestones:[{n:'Curriculum Design',done:true,d:'2026-03-01',p:100},{n:'Pilot Workshop',done:true,d:'2026-04-01',p:100},{n:'Feedback Collection',done:false,d:'',p:30},{n:'Full Program Rollout',done:false,d:'',p:0}],
+        checklist:[{t:'Design workshop curriculum',d:true},{t:'Recruit pilot participants',d:true},{t:'Run pilot session',d:true},{t:'Collect and analyze feedback',d:false},{t:'Scale to full program',d:false}]},
+      {id:'i3',name:'Digital Learning Platform',desc:'Knowledge sharing & skill hub',progress:62,health:'green',team:['c6','c7','c1'],start:'2026-03-01',
+        milestones:[{n:'Requirements Gathering',done:true,d:'2026-03-15',p:100},{n:'Platform Architecture',done:true,d:'2026-04-10',p:100},{n:'MVP Development',done:false,d:'',p:70},{n:'Content Migration',done:false,d:'',p:20}],
+        checklist:[{t:'Define technical requirements',d:true},{t:'Design system architecture',d:true},{t:'Build MVP features',d:false},{t:'Migrate existing content',d:false},{t:'Launch and onboard teams',d:false}]},
+      {id:'i4',name:'Community Innovation Hub',desc:'External ecosystem engagement',progress:23,health:'red',team:['c4','c8','c2'],start:'2026-04-01',
+        milestones:[{n:'Community Outreach Plan',done:true,d:'2026-04-20',p:100},{n:'Partnership Development',done:false,d:'',p:40},{n:'Event Planning',done:false,d:'',p:5},{n:'Launch Event',done:false,d:'',p:0}],
+        checklist:[{t:'Identify community partners',d:true},{t:'Establish formal partnerships',d:false},{t:'Plan launch event logistics',d:false},{t:'Secure venue and speakers',d:false},{t:'Execute launch event',d:false}]},
+    ];
+    const moods = ['energized','focused','curious','neutral','tired','blocked','inspired'];
+    const notes = ['Made great progress on the prototype today','Had an insightful conversation with the design team','Found a creative solution to a tricky problem','Collaborated on the workshop materials','Experiment results are promising, need to analyze further','Blocked on data access, waiting for permissions','Shared my learning from the conference with the team','Brainstorming session generated 3 new ideas','Cross-team sync was productive and inspiring','Need help thinking through the architecture decision','User testing revealed unexpected insights','Celebrating a small win - first prototype working!','Feeling curious about new approaches','Collaboration with engineering unlocked a breakthrough','Taking time to document the process for the team'];
+    const pulses = [];
+    for(let i=0;i<65;i++) {
+      const d=new Date(); d.setDate(d.getDate()-rand(0,28)); d.setHours(rand(8,18),rand(0,59),rand(0,59));
+      const c=contributors[rand(0,contributors.length-1)];
+      pulses.push({id:'p'+genId(),cId:c.id,cName:c.name,cAvatar:c.avatar,mood:moods[rand(0,moods.length-1)],blocker:Math.random()>0.6,experimenting:Math.random()>0.5,collab:Math.random()>0.55,note:notes[rand(0,notes.length-1)],ts:d.toISOString()});
+    }
+    pulses.sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+    const collabTypes = ['sync','workshop','pairing','review','brainstorm'];
+    const collabDescs = ['Cross-functional sync on Project Aurora','Workshop design session','Pair programming on platform MVP','Design review for learning platform','Brainstorming innovation hub strategy','Knowledge transfer session','Code review and architecture discussion','User research findings presentation'];
+    const collabEvents = [];
+    for(let i=0;i<25;i++) {
+      const d=new Date(); d.setDate(d.getDate()-rand(0,25));
+      let p1=contributors[rand(0,contributors.length-1)],p2=contributors[rand(0,contributors.length-1)];
+      while(p2.id===p1.id) p2=contributors[rand(0,contributors.length-1)];
+      collabEvents.push({id:'ce'+genId(),participants:[p1.id,p2.id],type:collabTypes[rand(0,collabTypes.length-1)],desc:collabDescs[rand(0,collabDescs.length-1)],ts:d.toISOString()});
+    }
+    const timeline = [
+      {id:'t1',type:'milestone',title:'Project Aurora Phase 1 Complete',desc:'Research and discovery phase completed',date:'2026-02-15',initId:'i1'},
+      {id:'t2',type:'intervention',title:'Workshop Series Launched',desc:'Cross-functional workshop pilot program initiated',date:'2026-03-01',initId:'i2'},
+      {id:'t3',type:'adjustment',title:'Platform Architecture Decision',desc:'Team chose micro-frontend architecture',date:'2026-04-10',initId:'i3'},
+      {id:'t4',type:'milestone',title:'Prototype Testing Complete',desc:'Aurora prototype received positive user feedback',date:'2026-04-25',initId:'i1'},
+      {id:'t5',type:'risk',title:'Community Hub Partnership Delays',desc:'Key partnerships taking longer to formalize',date:'2026-05-01',initId:'i4'},
+      {id:'t6',type:'intervention',title:'Dedicated Partnership Resource',desc:'Assigned additional support to accelerate pipeline',date:'2026-05-05',initId:'i4'},
+      {id:'t7',type:'milestone',title:'Workshop Pilot Completed',desc:'Pilot workshop received 4.6/5 satisfaction rating',date:'2026-04-01',initId:'i2'},
+      {id:'t8',type:'adjustment',title:'Platform Sprint Velocity Increase',desc:'Team velocity improved 23% after retrospective',date:'2026-05-10',initId:'i3'},
+    ];
+    return {user:contributors[0],contributors,missions,initiatives,pulses,collaborationEvents:collabEvents,timeline,currentRole:'contributor',currentView:'dashboard'};
+  }
+  function initData() {
+    if(!localStorage.getItem(SEED_KEY)) { const d=seedData(); setStore(d); localStorage.setItem(SEED_KEY,'true'); return d; }
+    return getStore()||seedData();
+  }
+  let state = initData();
+  let charts = {};
+  function saveState() { setStore(state); }
+  function getContributor(id) { return state.contributors.find(c=>c.id===id); }
+  function recentPulses(days) { const c=new Date(); c.setDate(c.getDate()-days); return state.pulses.filter(p=>new Date(p.ts)>c); }
+
+  const contribViews = ['dashboard','missions','initiatives','network'];
+  const leaderViews = ['dashboard','projects','comparison','intelligence','memory','recognition'];
+  const cNames = {dashboard:'Dashboard',missions:'Missions',initiatives:'Initiatives',network:'Network'};
+  const lNames = {dashboard:'Dashboard',projects:'Projects',comparison:'Comparison',intelligence:'Intelligence',memory:'Memory',recognition:'Recognition'};
+
+  function switchRole(role) {
+    if(state.currentRole===role) return;
+    state.currentRole=role; state.currentView='dashboard'; saveState(); renderApp();
+    showToast(role==='contributor'?'Switched to Contributor mode':'Switched to Leadership mode');
+  }
+  function navigateTo(v) { state.currentView=v; saveState(); renderApp(); }
+
+  function renderApp() { renderNav(); renderSidebar(); renderMobileNav(); renderToggle(); renderUser(); renderMain(); }
+  function renderNav() {
+    const el=document.getElementById('desktop-nav-links'),isC=state.currentRole==='contributor',views=isC?contribViews:leaderViews,names=isC?cNames:lNames;
+    el.innerHTML=views.map(v=>`<button class="nav-link ${state.currentView===v?'active':''}" onclick="navigateTo('${v}')">${names[v]}</button>`).join('');
+  }
+  function renderSidebar() {
+    const nav=document.getElementById('sidebar-nav'),isC=state.currentRole==='contributor',views=isC?contribViews:leaderViews,names=isC?cNames:lNames;
+    const icons=isC?['grid','target','trello','users']:['grid','briefcase','bar-chart-2','cpu','clock','award'];
+    const svgs={grid:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',target:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',trello:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="3" height="9"/><rect x="14" y="7" width="3" height="5"/></svg>',users:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',briefcase:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>','bar-chart-2':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',cpu:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M1 9h3"/><path d="M1 15h3"/><path d="M20 9h3"/><path d="M20 15h3"/></svg>',clock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',award:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>'};
+    nav.innerHTML=views.map((v,i)=>`<button class="sidebar-link ${state.currentView===v?'active':''}" onclick="navigateTo('${v}')">${svgs[icons[i]]||svgs.grid}${names[v]}</button>`).join('');
+  }
+  function renderMobileNav() {
+    const el=document.getElementById('mobile-nav-links'),isC=state.currentRole==='contributor',views=isC?contribViews:leaderViews,names=isC?cNames:lNames;
+    const icons=isC?['grid','target','trello','users']:['grid','briefcase','bar-chart-2','cpu'];
+    const svgs={grid:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',target:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',trello:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="3" height="9"/><rect x="14" y="7" width="3" height="5"/></svg>',users:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',briefcase:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>','bar-chart-2':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',cpu:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M1 9h3"/><path d="M1 15h3"/><path d="M20 9h3"/><path d="M20 15h3"/></svg>'};
+    el.innerHTML=views.slice(0,4).map((v,i)=>`<button class="flex flex-col items-center gap-0.5 px-3 py-1 ${state.currentView===v?'text-blue-400':'text-gray-500'}" onclick="navigateTo('${v}')" style="font-size:10px;font-weight:500;">${svgs[icons[i]]||svgs.grid}<span>${names[v]}</span></button>`).join('');
+  }
+  function renderToggle() {
+    document.getElementById('role-slider').classList.toggle('leadership',state.currentRole==='leadership');
+    document.querySelectorAll('.role-toggle-btn').forEach(b=>b.classList.toggle('active',b.dataset.role===state.currentRole));
+  }
+  function renderUser() {
+    const u=state.user;
+    document.getElementById('user-avatar-display').textContent=u.avatar;
+    document.getElementById('user-name-display').textContent=u.name;
+    document.getElementById('user-level-display').textContent='Level '+u.level+' · '+u.xp.toLocaleString()+' XP';
+  }
+  function renderMain() {
+    const el=document.getElementById('main-content'),isC=state.currentRole==='contributor';
+    let html='';
+    if(isC) {
+      switch(state.currentView) {
+        case'dashboard':html=rContribDash();break;
+        case'missions':html=rMissions();break;
+        case'initiatives':html=rInitiatives();break;
+        case'network':html=rNetwork();break;
+        default:html=rContribDash();
+      }
+    } else {
+      switch(state.currentView) {
+        case'dashboard':html=rLeaderDash();break;
+        case'projects':html=rProjects();break;
+        case'comparison':html=rComparison();break;
+        case'intelligence':html=rIntelligence();break;
+        case'memory':html=rMemory();break;
+        case'recognition':html=rRecognition();break;
+        default:html=rLeaderDash();
+      }
+    }
+    el.innerHTML='<div class="view-container">'+html+'</div>';
+    initCharts(); animateCounters();
+  }
+  function animateCounter(el,target,suffix,duration) {
+    if(!el) return; const start=0,t0=performance.now();
+    (function up(t) {
+      const p=Math.min((t-t0)/duration,1),e=1-Math.pow(1-p,3),c=Math.floor(start+(target-start)*e);
+      el.textContent=c.toLocaleString()+(suffix||'');
+      if(p<1) requestAnimationFrame(up);
+    })(performance.now());
+  }
+  function animateCounters() {
+    document.querySelectorAll('[data-count]').forEach(el=>{const t=parseInt(el.dataset.count),s=el.dataset.suffix||'';animateCounter(el,t,s,1000);});
+  }
+  function showToast(msg,type) {
+    const c=document.getElementById('toast-container'),icons={info:'💡',success:'✨',warning:'⚠️',celebration:'🎉',pulse:'📡'};
+    const t=document.createElement('div');t.className='toast';
+    t.innerHTML=`<span style="font-size:20px;line-height:1;">${icons[type]||'💡'}</span><div style="flex:1;font-size:14px;color:var(--text-primary);line-height:1.4;">${msg}</div>`;
+    c.appendChild(t);
+    setTimeout(()=>{t.classList.add('closing');setTimeout(()=>t.remove(),300);},4000);
+    t.onclick=()=>{t.classList.add('closing');setTimeout(()=>t.remove(),300);};
+  }
+  function celebrate() {
+    const o=document.getElementById('celebration-overlay'),colors=['#3b82f6','#8b5cf6','#14b8a6','#22c55e','#eab308','#f43f5e'];
+    for(let i=0;i<50;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.width=rand(4,10)+'px';p.style.height=rand(4,10)+'px';p.style.borderRadius=Math.random()>0.5?'50%':'2px';p.style.animationDuration=(2+Math.random()*1.5)+'s';p.style.animationDelay=Math.random()*0.5+'s';o.appendChild(p);}
+    setTimeout(()=>{o.innerHTML='';},3500);
+  }
+  function initCharts() {
+    Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); charts={};
+    const pt=document.getElementById('chart-pulse-trend');
+    if(pt) {
+      const lbs=[],data=[]; const n=new Date();
+      for(let i=13;i>=0;i--){const d=new Date(n);d.setDate(d.getDate()-i);lbs.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));const ds=new Date(d);ds.setHours(0,0,0,0);const de=new Date(d);de.setHours(23,59,59,999);data.push(state.pulses.filter(p=>{const t=new Date(p.ts);return t>=ds&&t<=de}).length);}
+      charts.pulseTrend=new Chart(pt,{type:'line',data:{labels:lbs,datasets:[{label:'Pulses',data,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.1)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#3b82f6',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{beginAtZero:true,ticks:{color:'#64748b',font:{size:10},stepSize:1},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+    }
+    const mc=document.getElementById('chart-mood');
+    if(mc) {
+      const cnt={}; state.pulses.forEach(p=>{cnt[p.mood]=(cnt[p.mood]||0)+1}); const lbs=Object.keys(cnt),data=Object.values(cnt);
+      const clrs={energized:'#22c55e',focused:'#3b82f6',curious:'#8b5cf6',neutral:'#94a3b8',tired:'#eab308',blocked:'#ef4444',inspired:'#14b8a6'};
+      charts.mood=new Chart(mc,{type:'doughnut',data:{labels:lbs,datasets:[{data,backgroundColor:lbs.map(m=>clrs[m]||'#64748b'),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:11},padding:8,boxWidth:12}}},cutout:'65%'}});
+    }
+    const pc=document.getElementById('chart-participation');
+    if(pc) {
+      const lbs=[],pd=[],cd=[];
+      for(let w=4;w>=0;w--){const s=new Date();s.setDate(s.getDate()-(w+1)*7);const e=new Date();e.setDate(e.getDate()-w*7);lbs.push('W'+(5-w));pd.push(state.pulses.filter(p=>{const t=new Date(p.ts);return t>=s&&t<e}).length);cd.push(state.collaborationEvents.filter(c=>{const t=new Date(c.ts);return t>=s&&t<e}).length);}
+      charts.participation=new Chart(pc,{type:'bar',data:{labels:lbs,datasets:[{label:'Pulse Activity',data:pd,backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4},{label:'Collaboration',data:cd,backgroundColor:'rgba(20,184,166,0.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11},boxWidth:12}}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{beginAtZero:true,ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+    }
+    const ac=document.getElementById('chart-adoption');
+    if(ac) {
+      charts.adoption=new Chart(ac,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May'],datasets:[{label:'Adoption Rate %',data:[45,52,61,68,74],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#22c55e',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{min:0,max:100,ticks:{color:'#64748b',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+    }
+    const rc=document.getElementById('chart-radar');
+    if(rc) {
+      charts.radar=new Chart(rc,{type:'radar',data:{labels:['Innovation','Collaboration','Experimentation','Knowledge Sharing','Project Health','Team Pulse'],datasets:[{label:'Current',data:[78,65,72,58,70,68],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.15)',pointBackgroundColor:'#3b82f6',borderWidth:2},{label:'Previous',data:[62,54,60,48,58,52],borderColor:'#64748b',backgroundColor:'rgba(100,116,139,0.1)',pointBackgroundColor:'#64748b',borderWidth:1,borderDash:[4,4]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10},boxWidth:12}}},scales:{r:{beginAtZero:true,max:100,ticks:{display:false},grid:{color:'rgba(255,255,255,0.06)'},angleLines:{color:'rgba(255,255,255,0.06)'},pointLabels:{color:'#94a3b8',font:{size:10}}}}}});
+    }
+    const xc=document.getElementById('chart-xp');
+    if(xc) {
+      charts.xp=new Chart(xc,{type:'line',data:{labels:['W1','W2','W3','W4','W5'],datasets:[{label:'XP Earned',data:[120,340,280,410,300],borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#8b5cf6',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{beginAtZero:true,ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+    }
+  }
+
+  // === CONTRIBUTOR VIEWS ===
+  function rContribDash() {
+    const u=state.user,active=state.missions.filter(m=>!m.completed),myPulses=state.pulses.filter(p=>p.cId===u.id);
+    const nextXP=u.level*500,pct=Math.round((u.xp/nextXP)*100);
+    const moodEmojis={energized:'⚡',focused:'🎯',curious:'🔍',neutral:'😐',tired:'😴',blocked:'🚧',inspired:'💡',stressed:'😰'};
+    return `<div class="animate-fadeIn">
+      <div class="glass-card card-gradient p-6 mb-6">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+          <div><div style="font-size:13px;color:var(--accent-blue);font-weight:500;margin-bottom:4px;">Welcome back,</div><h1 style="font-size:28px;font-weight:700;margin-bottom:4px;">${u.name}</h1><p style="font-size:14px;color:var(--text-secondary);">Your innovation health is looking strong today. Keep the momentum going.</p></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <div class="glass-card" style="padding:12px 20px;display:flex;align-items:center;gap:10px;"><div style="font-size:28px;">🏆</div><div><div style="font-size:20px;font-weight:700;color:var(--accent-teal);" data-count="${u.xp}">0</div><div style="font-size:11px;color:var(--text-muted);">Total XP</div></div></div>
+            <div class="glass-card" style="padding:12px 20px;display:flex;align-items:center;gap:10px;"><div style="font-size:28px;animation:streakFlame 1.5s ease-in-out infinite;">🔥</div><div><div style="font-size:20px;font-weight:700;color:var(--accent-yellow);" data-count="${u.streak}">0</div><div style="font-size:11px;color:var(--text-muted);">Day Streak</div></div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px;"><span>Level ${u.level} · Progress to Level ${u.level+1}</span><span>${pct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+        <div class="glass-card kpi-card p-4"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:36px;height:36px;border-radius:10px;background:rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><span style="font-size:13px;color:var(--text-secondary);">Initiatives</span></div><div style="font-size:28px;font-weight:700;">${state.initiatives.length}</div><div style="font-size:12px;color:var(--accent-green);margin-top:2px;">${state.initiatives.filter(i=>i.health==='green').length} healthy</div></div>
+        <div class="glass-card kpi-card p-4"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:36px;height:36px;border-radius:10px;background:rgba(139,92,246,0.15);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><span style="font-size:13px;color:var(--text-secondary);">Missions</span></div><div style="font-size:28px;font-weight:700;">${active.length}</div><div style="font-size:12px;color:var(--accent-yellow);margin-top:2px;">${active.filter(m=>m.collab).length} require collaboration</div></div>
+        <div class="glass-card kpi-card p-4"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:36px;height:36px;border-radius:10px;background:rgba(20,184,166,0.15);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><span style="font-size:13px;color:var(--text-secondary);">Your Pulses</span></div><div style="font-size:28px;font-weight:700;">${myPulses.length}</div><div style="font-size:12px;color:var(--accent-teal);margin-top:2px;">+${myPulses.filter(p=>new Date(p.ts)>new Date(Date.now()-604800000)).length} this week</div></div>
+        <div class="glass-card kpi-card p-4"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:36px;height:36px;border-radius:10px;background:rgba(234,179,8,0.15);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><span style="font-size:13px;color:var(--text-secondary);">Innovation Level</span></div><div style="font-size:28px;font-weight:700;">${u.level}</div><div style="font-size:12px;color:var(--accent-yellow);margin-top:2px;">${u.xp}/${nextXP} XP to next level</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Pulse Activity (14 days)</div><div style="height:180px;"><canvas id="chart-pulse-trend"></canvas></div></div>
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Team Mood</div><div style="height:180px;"><canvas id="chart-mood"></canvas></div></div>
+      </div>
+      <div class="glass-card" style="padding:20px;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div style="font-size:14px;font-weight:600;">Recent Activity</div><span style="font-size:12px;color:var(--text-muted);">${state.pulses.length} total pulses</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">${state.pulses.slice(0,6).map(p=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.02);"><div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;">${p.cAvatar}</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:500;">${p.cName}</div><div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.note}</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${moodEmojis[p.mood]||'😐'}</span><span style="font-size:11px;color:var(--text-muted);">${timeAgo(p.ts)}</span></div></div>`).join('')}</div>
+      </div>
+      <div class="glass-card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px;"><div style="font-size:14px;font-weight:600;">Active Missions</div><button class="btn-secondary" style="padding:6px 14px;font-size:12px;" onclick="navigateTo('missions')">View All</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">${active.slice(0,4).map(m=>rMissionCard(m,true)).join('')}</div>
+      </div>
+    </div>`;
+  }
+  function rMissionCard(m,int) {
+    const icons={lightbulb:'💡',people:'🤝',book:'📚',chart:'📊',brain:'🧠',flask:'🔬',calendar:'📅',pencil:'✏️'};
+    const due=new Date(m.dueDate+'T00:00:00'),now=new Date(),left=Math.ceil((due-now)/86400000),urgent=left<=3&&left>=0,overdue=left<0;
+    const sc=overdue?'var(--accent-red)':urgent?'var(--accent-yellow)':'var(--accent-green)';
+    return `<div class="glass-card mission-card ${m.completed?'completed':''}" style="padding:20px;${int?'cursor:pointer':''}" onclick="${int?`completeMission('${m.id}')`:''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;font-size:22px;">${m.completed?'✅':icons[m.icon]||'🎯'}</div><div><div style="font-size:15px;font-weight:600;">${m.title}</div><div style="font-size:12px;color:var(--text-muted);">${m.desc||''}</div></div></div>
+        <div style="font-size:13px;font-weight:600;color:var(--accent-blue);background:rgba(59,130,246,0.1);padding:4px 10px;border-radius:8px;">+${m.xp} XP</div></div>
+      <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-secondary);">
+        ${m.completed?'<span style="color:var(--accent-green);">Completed</span>':`<span style="color:${sc};">${overdue?'Overdue':left===0?'Due today':left+' days left'}</span>`}
+        <span>${m.collab?'👥 Team':'👤 Solo'}</span><span>Due ${fmtDate(m.dueDate)}</span></div>
+      ${m.completed?'':`<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);"><div class="progress-bar"><div class="progress-fill" style="width:${m.progress}%"></div></div></div>`}</div>`;
+  }
+
+  function rMissions() {
+    const pending=state.missions.filter(m=>!m.completed),done=state.missions.filter(m=>m.completed);
+    return `<div class="animate-fadeIn">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div><h1 style="font-size:24px;font-weight:700;">Innovation Missions</h1><p style="font-size:14px;color:var(--text-secondary);">Complete missions to earn XP and strengthen the innovation culture.</p></div>
+        <div class="glass-card" style="padding:12px 20px;display:flex;align-items:center;gap:12px;"><span style="font-size:13px;color:var(--text-muted);">Total XP Available:</span><span style="font-size:20px;font-weight:700;color:var(--accent-blue);">${pending.reduce((s,m)=>s+m.xp,0)}</span></div></div>
+      ${pending.length?`<div style="margin-bottom:24px;"><h2 style="font-size:16px;font-weight:600;margin-bottom:16px;">Available Missions</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">${pending.map(m=>rMissionCard(m,true)).join('')}</div></div>`:''}
+      ${done.length?`<div><h2 style="font-size:16px;font-weight:600;margin-bottom:16px;">Completed</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">${done.map(m=>rMissionCard(m)).join('')}</div></div>`:''}</div>`;
+  }
+
+  function completeMission(id) {
+    const m=state.missions.find(x=>x.id===id); if(!m||m.completed) return;
+    m.completed=true; m.progress=100; state.user.xp+=m.xp; state.user.level=Math.floor(1+state.user.xp/500);
+    state.user.streak+=1; saveState(); renderMain(); celebrate();
+    showToast('🎉 Mission complete! +'+m.xp+' XP earned','celebration');
+    setTimeout(()=>{const msgs=['Your contribution helped update the team pulse.','This signal generated visibility for leadership.','Your initiative increased collaboration metrics.','The team innovation health improved because of your action.','Your progress creates momentum for the entire organization.'];showToast(msgs[Math.floor(Math.random()*msgs.length)],'success');},1500);
+  }
+
+  function rInitiatives() {
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Initiative Progress</h1><p style="font-size:14px;color:var(--text-secondary);">Track milestones, checklists, and overall project health.</p></div>
+      <div style="display:flex;flex-direction:column;gap:24px;">${state.initiatives.map(rInitiativeCard).join('')}</div></div>`;
+  }
+
+  function rInitiativeCard(init) {
+    const hc={green:'var(--accent-green)',yellow:'var(--accent-yellow)',red:'var(--accent-red)'};
+    const team=init.team.map(id=>getContributor(id)).filter(Boolean);
+    return `<div class="glass-card" style="padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:8px;"><h2 style="font-size:18px;font-weight:600;">${init.name}</h2><span class="pulse-indicator ${init.health==='green'?'active':init.health==='yellow'?'warning':'critical'}"></span></div>
+        <div style="display:flex;align-items:center;gap:8px;">${team.map(m=>`<div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-teal),var(--accent-blue));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;" title="${m.name}">${m.avatar}</div>`).join('')}</div></div>
+      <div style="margin-bottom:20px;"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:6px;"><span>Overall Progress</span><span style="font-weight:600;color:var(--text-primary);">${init.progress}%</span></div><div class="progress-bar"><div class="progress-fill ${init.health}" style="width:${init.progress}%"></div></div></div>
+      <div style="margin-bottom:20px;"><div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:10px;">Milestones</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">${init.milestones.map((ms,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="width:24px;height:24px;border-radius:50%;border:2px solid ${ms.done?'var(--accent-green)':'rgba(255,255,255,0.15)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${ms.done?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:${ms.done?'500':'400'};color:${ms.done?'var(--text-primary)':'var(--text-secondary)'};">${ms.n}</div>${ms.d?`<div style="font-size:11px;color:var(--text-muted);">${fmtDateFull(ms.d)}</div>`:''}</div>${!ms.done&&ms.p>0?`<div style="font-size:11px;color:var(--text-muted);">${ms.p}%</div>`:''}</div>`).join('')}</div></div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:10px;">Checklist (${init.checklist.filter(c=>c.d).length}/${init.checklist.length})</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">${init.checklist.map((item,idx)=>`<label style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;color:${item.d?'var(--text-muted)':'var(--text-primary)'};text-decoration:${item.d?'line-through':'none'};"><input type="checkbox" ${item.d?'checked':''} onchange="toggleCheck('${init.id}',${idx})" style="width:16px;height:16px;accent-color:var(--accent-blue);"/>${item.t}</label>`).join('')}</div></div></div>`;
+  }
+
+  function toggleCheck(initId,idx) {
+    const init=state.initiatives.find(i=>i.id===initId); if(!init) return;
+    init.checklist[idx].d=!init.checklist[idx].d;
+    const done=init.checklist.filter(c=>c.d).length,pct=Math.round((done/init.checklist.length)*100);
+    init.progress=Math.max(init.progress,pct);
+    const last=init.milestones.filter(m=>!m.done); if(last.length>0) last[0].p=Math.min(100,pct);
+    saveState();
+    if(init.checklist[idx].d){state.user.xp+=5;state.user.level=Math.floor(1+state.user.xp/500);saveState();showToast('✅ Progress updated! +5 XP','success');}
+    renderMain();
+  }
+
+  function rNetwork() {
+    const collabPairs={};
+    state.collaborationEvents.forEach(ce=>{ce.participants.forEach((p,i)=>{ce.participants.forEach((p2,j)=>{if(i<j){const k=[p,p2].sort().join('-');collabPairs[k]=(collabPairs[k]||0)+1;}});});});
+    const pos=state.contributors.map((_,i)=>{const a=(i/state.contributors.length)*2*Math.PI-Math.PI/2;return{x:50+35*Math.cos(a),y:50+35*Math.sin(a)}});
+    let lines='';Object.entries(collabPairs).forEach(([k,count]) =>{const [id1,id2]=k.split('-'),i1=state.contributors.findIndex(c=>c.id===id1),i2=state.contributors.findIndex(c=>c.id===id2);if(i1>=0&&i2>=0){const o=Math.min(0.3+count*0.05,0.8),w=Math.min(1+count*0.3,3);lines+=`<line x1="${pos[i1].x}%" y1="${pos[i1].y}%" x2="${pos[i2].x}%" y2="${pos[i2].y}%" class="graph-link" style="stroke-opacity:${o};stroke-width:${w};"/>`;}});
+    let nodes='';state.contributors.forEach((c,i)=>{const isU=c.id===state.user.id;nodes+=`<circle cx="${pos[i].x}%" cy="${pos[i].y}%" r="${isU?8:6}" fill="${isU?'#3b82f6':'#14b8a6'}" class="graph-node"><title>${c.name} · ${c.team} · ${c.xp} XP</title></circle><text x="${pos[i].x}%" y="${pos[i].y+12}%" text-anchor="middle" fill="#94a3b8" font-size="8">${c.avatar}</text>`;});
+    const graph=`<svg viewBox="0 0 100 100" style="width:100%;height:100%;">${lines}${nodes}</svg>`;
+    return `<div class="animate-fadeIn">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;"><div><h1 style="font-size:24px;font-weight:700;">Collaboration Network</h1><p style="font-size:14px;color:var(--text-secondary);">Visualize your team connections and collaboration patterns.</p></div><div class="glass-card" style="padding:12px 20px;display:flex;align-items:center;gap:8px;"><span class="pulse-indicator active"></span><span style="font-size:13px;color:var(--text-muted);">${state.collaborationEvents.length} collaboration events</span></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Network Graph</div><div class="node-graph">${graph}</div></div>
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Team Overview</div><div style="display:flex;flex-direction:column;gap:8px;">${state.contributors.map(c=>{const my=state.collaborationEvents.filter(ce=>ce.participants.includes(c.id));return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:${c.id===state.user.id?'rgba(59,130,246,0.08)':'rgba(255,255,255,0.02)'};"><div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;">${c.avatar}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">${c.name}${c.id===state.user.id?' <span style="font-size:11px;color:var(--accent-blue);">(you)</span>':''}</div><div style="font-size:11px;color:var(--text-muted);">${c.team} · ${my.length} collaborations</div></div><div style="font-size:20px;font-weight:600;color:var(--accent-teal);">${c.xp}</div></div>`;}).join('')}</div></div></div>
+      <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:16px;">Recent Collaborations</div><div style="display:flex;flex-direction:column;gap:8px;">${state.collaborationEvents.slice(0,8).map(ce=>{const p1=getContributor(ce.participants[0]),p2=getContributor(ce.participants[1]);return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.02);"><div style="display:flex;"><div style="width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent-teal),var(--accent-blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;z-index:1;">${p1?p1.avatar:'?'}</div><div style="width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent-purple),var(--accent-rose));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;margin-left:-6px;">${p2?p2.avatar:'?'}</div></div><div style="flex:1;"><div style="font-size:13px;">${ce.desc}</div><div style="font-size:11px;color:var(--text-muted);">${p1?p1.name:'?'} & ${p2?p2.name:'?'} · ${timeAgo(ce.ts)}</div></div><span style="font-size:11px;color:var(--text-muted);padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.04);text-transform:capitalize;">${ce.type}</span></div>`;}).join('')}</div></div></div>`;
+  }
+  // === PULSE SYSTEM ===
+  function openPulseModal() {
+    const c=document.getElementById('modal-container');
+    c.innerHTML=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-content" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;"><div><div style="font-size:18px;font-weight:700;">Share Your Pulse</div><div style="font-size:13px;color:var(--text-secondary);">A quick, lightweight signal for the team.</div></div><button onclick="closeModal()" style="width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;">✕</button></div>
+      <form id="pulse-form" onsubmit="submitPulse(event)">
+        <div style="margin-bottom:20px;"><label>How are you feeling?</label>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${[{v:'energized',e:'⚡',l:'Energized'},{v:'focused',e:'🎯',l:'Focused'},{v:'curious',e:'🔍',l:'Curious'},{v:'inspired',e:'💡',l:'Inspired'},{v:'neutral',e:'😐',l:'Neutral'},{v:'tired',e:'😴',l:'Tired'},{v:'blocked',e:'🚧',l:'Blocked'},{v:'stressed',e:'😰',l:'Stressed'}].map(m=>`<label style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;border:2px solid rgba(255,255,255,0.06);cursor:pointer;text-align:center;" class="mood-opt" for="md-${m.v}"><input type="radio" name="mood" value="${m.v}" id="md-${m.v}" required style="display:none;" onchange="document.querySelectorAll('.mood-opt').forEach(el=>el.style.borderColor='rgba(255,255,255,0.06)');this.closest('.mood-opt').style.borderColor='#3b82f6';"/><span style="font-size:24px;">${m.e}</span><span style="font-size:10px;color:var(--text-muted);">${m.l}</span></label>`).join('')}</div></div>
+        <div style="margin-bottom:20px;"><label>Quick note (optional)</label><textarea name="note" placeholder="What's on your mind? A quick update, an insight, or a shoutout..." style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 16px;color:var(--text-primary);font-size:14px;width:100%;min-height:60px;outline:none;"></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px;">
+          <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;text-align:center;"><input type="checkbox" name="experimenting" value="true" style="accent-color:var(--accent-blue);"/><span style="font-size:22px;">🔬</span><span style="font-size:11px;color:var(--text-muted);">Experimenting</span></label>
+          <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;text-align:center;"><input type="checkbox" name="blocker" value="true" style="accent-color:var(--accent-blue);"/><span style="font-size:22px;">🚧</span><span style="font-size:11px;color:var(--text-muted);">I have a blocker</span></label>
+          <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;text-align:center;"><input type="checkbox" name="collab" value="true" style="accent-color:var(--accent-blue);"/><span style="font-size:22px;">🤝</span><span style="font-size:11px;color:var(--text-muted);">Collaborated today</span></label>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;padding:14px;font-size:15px;"><span style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Send Pulse</span></button>
+      </form></div></div>`;
+  }
+  function closeModal(e) { if(e&&e.target!==e.currentTarget) return; document.getElementById('modal-container').innerHTML=''; }
+  function submitPulse(ev) {
+    ev.preventDefault(); const f=document.getElementById('pulse-form'),fd=new FormData(f),mood=fd.get('mood'),note=fd.get('note')||'',experimenting=fd.has('experimenting'),blocker=fd.has('blocker'),collab=fd.has('collab');
+    state.pulses.unshift({id:'p'+genId(),cId:state.user.id,cName:state.user.name,cAvatar:state.user.avatar,mood,blocker,experimenting,collab,note,ts:new Date().toISOString()});
+    state.user.xp+=10; state.user.streak=calcStreak(); state.user.level=Math.floor(1+state.user.xp/500);
+    saveState(); closeModal(); renderMain();
+    showToast('📡 Pulse sent! +10 XP · Your signal creates visibility.','pulse');
+    setTimeout(()=>{const msgs=['Your contribution helped update the team pulse.','This signal generated visibility for leadership.','Your initiative increased collaboration metrics.','The team innovation health improved because of your action.','Your pulse contributes to the collective intelligence.'];showToast(msgs[Math.floor(Math.random()*msgs.length)],'success');},2000);
+  }
+  function calcStreak() {
+    const my=state.pulses.filter(p=>p.cId===state.user.id); if(!my.length) return 0;
+    let s=0; const t=new Date(); t.setHours(0,0,0,0);
+    for(let i=0;i<60;i++){const c=new Date(t);c.setDate(c.getDate()-i);if(my.some(p=>{const pt=new Date(p.ts);return pt.getFullYear()===c.getFullYear()&&pt.getMonth()===c.getMonth()&&pt.getDate()===c.getDate();}))s++;else if(i>0)break;}
+    return s;
+  }
+
+  // === LEADERSHIP VIEWS ===
+  function rLeaderDash() {
+    const rp=recentPulses(7),total=state.contributors.length,active=new Set(state.pulses.filter(p=>new Date(p.ts)>new Date(Date.now()-604800000)).map(p=>p.cId)).size;
+    const stalled=state.initiatives.filter(i=>i.health==='red').length,its=Math.round(65+(active/total)*25+Math.random()*5),expRate=Math.round(state.pulses.filter(p=>p.experimenting).length/Math.max(state.pulses.length,1)*100),collabHealth=Math.round(active/total*100);
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Innovation Health Overview</h1><p style="font-size:14px;color:var(--text-secondary);">Real-time pulse of your organization innovation culture.</p></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px;">${[
+        {l:'Innovation Temperature',v:its+'°',c:its>75?'var(--accent-green)':its>55?'var(--accent-yellow)':'var(--accent-red)',i:'🌡️',t:'+5% vs last period'},
+        {l:'Active Experimentation',v:expRate+'%',c:'var(--accent-blue)',i:'🔬',t:'+3% vs last period'},
+        {l:'Collaboration Health',v:collabHealth+'%',c:'var(--accent-teal)',i:'🤝',t:'+8% vs last period'},
+        {l:'Adoption Momentum',v:'74%',c:'var(--accent-green)',i:'📈',t:'+6% vs last period'},
+        {l:'Strategic Risk',v:stalled>0?stalled+' Stalled':'None',c:stalled>1?'var(--accent-red)':stalled>0?'var(--accent-yellow)':'var(--accent-green)',i:'🎯',t:stalled>1?'↑ Risk':'Stable'},
+      ].map(k=>`<div class="glass-card" style="padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="font-size:20px;">${k.i}</span><span style="font-size:11px;color:var(--text-muted);font-weight:500;">${k.l}</span></div><div style="font-size:24px;font-weight:700;color:${k.c};">${k.v}</div><div style="font-size:10px;color:var(--accent-green);margin-top:2px;">${k.t}</div></div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Participation & Collaboration</div><div style="height:200px;"><canvas id="chart-participation"></canvas></div></div>
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Innovation Radar</div><div style="height:200px;"><canvas id="chart-radar"></canvas></div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:16px;">Project Health</div><div style="display:flex;flex-direction:column;gap:16px;">${state.initiatives.map(i=>{const hc={green:{bg:'rgba(34,197,94,0.1)',fill:'#22c55e',txt:'var(--accent-green)'},yellow:{bg:'rgba(234,179,8,0.1)',fill:'#eab308',txt:'var(--accent-yellow)'},red:{bg:'rgba(239,68,68,0.1)',fill:'#ef4444',txt:'var(--accent-red)'}};return `<div><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;font-weight:500;">${i.name}</span><span style="font-size:11px;font-weight:500;color:${hc[i.health].txt};background:${hc[i.health].bg};padding:2px 10px;border-radius:6px;text-transform:capitalize;">${i.health}</span></div><div class="progress-bar" style="height:6px;"><div class="progress-fill" style="width:${i.progress}%;background:${hc[i.health].fill};"></div></div></div>`;}).join('')}</div></div>
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Live Pulse Feed</div><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;">${state.pulses.slice(0,8).map(p=>{const me={energized:'⚡',focused:'🎯',curious:'🔍',neutral:'😐',tired:'😴',blocked:'🚧',inspired:'💡'};return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:12px;"><span style="font-size:14px;">${me[p.mood]||'😐'}</span><span style="font-weight:500;">${p.cName}</span><span style="color:var(--text-secondary);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.note}</span><span style="color:var(--text-muted);font-size:11px;">${timeAgo(p.ts)}</span></div>`;}).join('')}</div></div></div>
+      <div class="glass-card" style="padding:20px;margin-bottom:24px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Innovation Adoption Rate</div><div style="height:160px;"><canvas id="chart-adoption"></canvas></div></div>
+      <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:16px;">Narrative Intelligence</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">${genNarratives().slice(0,3).map(n=>`<div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.03);border-left:3px solid ${n.t==='success'?'var(--accent-green)':n.t==='risk'?'var(--accent-red)':'var(--accent-blue)'};"><div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">${n.t} Narrative</div><div style="font-size:13px;line-height:1.5;">${n.text}</div></div>`).join('')}</div></div></div>`;
+  }
+  function genNarratives() {
+    const n=[];
+    const collabUp=state.collaborationEvents.filter(ce=>new Date(ce.ts)>new Date(Date.now()-14*86400000)).length>state.collaborationEvents.filter(ce=>{const d=new Date();d.setDate(d.getDate()-28);return new Date(ce.ts)>d&&new Date(ce.ts)<new Date(Date.now()-14*86400000)}).length;
+    if(collabUp)n.push({t:'success',text:'Cross-functional collaboration increased after mission participation. Teams are engaging more across boundaries.'});
+    const steady=state.initiatives.filter(i=>i.health==='green').length>=2;
+    if(steady)n.push({t:'success',text:'Projects with weekly pulse updates maintained stronger continuity and health scores.'});
+    const stalled=state.initiatives.filter(i=>i.health==='red');
+    stalled.forEach(i=>n.push({t:'risk',text:'Team engagement and progress has stalled in '+i.name+'. Consider reviewing resource allocation and team support.'}));
+    const recentBlocks=state.pulses.filter(p=>p.blocker&&new Date(p.ts)>new Date(Date.now()-7*86400000));
+    if(recentBlocks.length>2)n.push({t:'risk',text:recentBlocks.length+' blockers reported this week. Common themes may need leadership attention.'});
+    const highExp=state.pulses.filter(p=>p.experimenting).length/state.pulses.length>0.4;
+    if(highExp)n.push({t:'success',text:'Experimentation rate is high. The team is actively exploring new approaches and validating hypotheses.'});
+    n.push({t:'strategic',text:'Adoption momentum is at 74%, up 6% from last period. Continue investing in the tools and practices driving adoption.'});
+    n.push({t:'strategic',text:'Mission completion correlates with higher pulse activity. Consider launching a new mission set to boost engagement.'});
+    return n;
+  }
+
+  function rProjects() {
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Project Intelligence</h1><p style="font-size:14px;color:var(--text-secondary);">Detailed health, friction alerts, and engagement insights for each initiative.</p></div>
+      <div style="display:flex;flex-direction:column;gap:16px;">${state.initiatives.map(i=>{
+        const team=i.team.map(id=>getContributor(id)).filter(Boolean),tp=state.pulses.filter(p=>i.team.includes(p.cId)),rp=tp.filter(p=>new Date(p.ts)>new Date(Date.now()-604800000)),bl=tp.filter(p=>p.blocker),hc={green:{bg:'rgba(34,197,94,0.1)',fill:'#22c55e',txt:'var(--accent-green)',l:'Healthy'},yellow:{bg:'rgba(234,179,8,0.1)',fill:'#eab308',txt:'var(--accent-yellow)',l:'Needs Attention'},red:{bg:'rgba(239,68,68,0.1)',fill:'#ef4444',txt:'var(--accent-red)',l:'Stalled'}};
+        return `<div class="glass-card" style="padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+            <div><h2 style="font-size:18px;font-weight:600;">${i.name}</h2><p style="font-size:13px;color:var(--text-secondary);">${i.desc}</p></div>
+            <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:11px;font-weight:500;color:${hc[i.health].txt};background:${hc[i.health].bg};padding:4px 12px;border-radius:8px;">${hc[i.health].l}</span><div class="thermometer"><div class="thermometer-fill" style="height:${i.progress}%;background:${hc[i.health].fill};"></div></div></div></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;">
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="font-size:11px;color:var(--text-muted);">Team</div><div style="font-size:18px;font-weight:600;">${team.length}</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="font-size:11px;color:var(--text-muted);">Pulses (7d)</div><div style="font-size:18px;font-weight:600;color:var(--accent-blue);">${rp.length}</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="font-size:11px;color:var(--text-muted);">Blockers</div><div style="font-size:18px;font-weight:600;color:${bl.length?'var(--accent-red)':'var(--accent-green)'};">${bl.length}</div></div>
+            <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="font-size:11px;color:var(--text-muted);">Experiments</div><div style="font-size:18px;font-weight:600;color:var(--accent-purple);">${tp.filter(p=>p.experimenting).length}</div></div></div>
+          ${team.length?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><span style="font-size:12px;color:var(--text-muted);">Team:</span>${team.map(m=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:8px;background:rgba(255,255,255,0.04);"><div style="width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,var(--accent-teal),var(--accent-blue));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:white;">${m.avatar}</div><span style="font-size:12px;">${m.name}</span></div>`).join('')}</div>`:''}
+          ${bl.length?`<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);"><div style="font-size:12px;font-weight:600;color:var(--accent-red);margin-bottom:4px;">🚧 Friction Alert</div>${bl.slice(0,2).map(b=>`<div style="font-size:12px;color:var(--text-secondary);">${b.cName}: ${b.note}</div>`).join('')}</div>`:''}</div>`;
+      }).join('')}</div></div>`;
+  }
+
+  function rComparison() {
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Comparative View</h1><p style="font-size:14px;color:var(--text-secondary);">Compare project health, team participation, and adoption trends.</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:16px;">Project Progress Comparison</div><div style="display:flex;flex-direction:column;gap:16px;">${state.initiatives.map(i=>{const hc={green:'#22c55e',yellow:'#eab308',red:'#ef4444'};return `<div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;"><span style="color:var(--text-primary);font-weight:500;">${i.name}</span><span style="color:${hc[i.health]};">${i.progress}%</span></div><div class="progress-bar" style="height:8px;"><div class="progress-fill ${i.health}" style="width:${i.progress}%"></div></div></div>`;}).join('')}</div></div>
+        <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:16px;">Team Participation Comparison</div><div style="display:flex;flex-direction:column;gap:12px;">${state.contributors.sort((a,b)=>b.xp-a.xp).map(c=>{const pc=state.pulses.filter(p=>p.cId===c.id).length,mx=Math.max(...state.contributors.map(c2=>state.pulses.filter(p=>p.cId===c2.id).length),1);return `<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span style="color:var(--text-primary);">${c.name}</span><span style="color:var(--text-muted);">${pc} pulses · ${c.xp} XP</span></div><div class="progress-bar" style="height:6px;"><div style="height:100%;border-radius:9999px;width:${Math.round(pc/mx*100)}%;background:linear-gradient(90deg,var(--accent-blue),var(--accent-purple));transition:width 1s ease;"></div></div></div>`;}).join('')}</div></div></div>
+      <div class="glass-card" style="padding:20px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">Adoption Trends by Initiative</div><div style="height:200px;"><canvas id="chart-adoption"></canvas></div></div></div>`;
+  }
+
+  function rIntelligence() {
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Narrative Intelligence</h1><p style="font-size:14px;color:var(--text-secondary);">Auto-generated executive narratives from your team data and pulse signals.</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:24px;"><div style="font-size:14px;font-weight:600;margin-bottom:4px;">Success Narratives</div><div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Positive momentum signals detected in your data</div><div style="display:flex;flex-direction:column;gap:12px;">${genNarratives().filter(n=>n.t==='success').map(n=>`<div style="padding:16px;border-radius:12px;background:rgba(34,197,94,0.06);border-left:3px solid var(--accent-green);"><div style="font-size:13px;line-height:1.6;color:var(--text-primary);">${n.text}</div></div>`).join('')||'<div style="font-size:13px;color:var(--text-muted);">No success narratives generated yet. Continue contributing pulses.</div>'}</div></div>
+        <div class="glass-card" style="padding:24px;"><div style="font-size:14px;font-weight:600;margin-bottom:4px;">Risk Narratives</div><div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Areas that may need leadership attention</div><div style="display:flex;flex-direction:column;gap:12px;">${genNarratives().filter(n=>n.t==='risk').map(n=>`<div style="padding:16px;border-radius:12px;background:rgba(239,68,68,0.06);border-left:3px solid var(--accent-red);"><div style="font-size:13px;line-height:1.6;color:var(--text-primary);">${n.text}</div></div>`).join('')||'<div style="font-size:13px;color:var(--text-muted);">No risks detected. Your innovation health is stable.</div>'}</div></div></div>
+      <div class="glass-card" style="padding:24px;"><div style="font-size:14px;font-weight:600;margin-bottom:4px;">Strategic Summaries</div><div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">High-level strategic insights for decision-making</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">${genNarratives().filter(n=>n.t==='strategic').map(n=>`<div style="padding:16px;border-radius:12px;background:rgba(59,130,246,0.06);border-left:3px solid var(--accent-blue);"><div style="font-size:13px;line-height:1.6;color:var(--text-primary);">${n.text}</div></div>`).join('')}</div></div></div>`;
+  }
+  function rMemory() {
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Institutional Memory</h1><p style="font-size:14px;color:var(--text-secondary);">Historical timeline of interventions, adjustments, milestones, and evolution.</p></div>
+      <div class="glass-card" style="padding:24px;margin-bottom:24px;">
+        <div style="display:flex;flex-direction:column;gap:0;position:relative;">
+          <div style="position:absolute;left:19px;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.06);"></div>
+          ${state.timeline.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(t=>{const icons={milestone:'🎯',intervention:'🔧',adjustment:'🔄',risk:'⚠️'};const colors={milestone:'var(--accent-green)',intervention:'var(--accent-blue)',adjustment:'var(--accent-yellow)',risk:'var(--accent-red)'};return `<div style="display:flex;gap:16px;padding-bottom:20px;position:relative;"><div style="width:40px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;"><div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.04);border:2px solid ${colors[t.type]||'var(--accent-blue)'};display:flex;align-items:center;justify-content:center;font-size:16px;z-index:1;">${icons[t.type]||'📌'}</div></div><div style="flex:1;padding-top:8px;"><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">${t.title}</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">${t.desc}</div><div style="font-size:11px;color:var(--text-muted);display:flex;gap:12px;"><span>${fmtDateFull(t.date)}</span><span style="text-transform:capitalize;">${t.type}</span></div></div></div>`;}).join('')}</div></div>
+      <div class="glass-card" style="padding:24px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px;">XP Evolution</div>
+        <div style="height:200px;"><canvas id="chart-xp"></canvas></div></div></div>`;
+  }
+
+  function rRecognition() {
+    const topXP=[...state.contributors].sort((a,b)=>b.xp-a.xp).slice(0,3);
+    const topPulse=[...state.contributors].sort((a,b)=>state.pulses.filter(p=>p.cId===b.id).length-state.pulses.filter(p=>p.cId===a.id).length).slice(0,3);
+    const topCollab=[...state.contributors].map(c=>{const collabs=new Set();state.collaborationEvents.forEach(ce=>{if(ce.participants.includes(c.id))ce.participants.forEach(p=>{if(p!==c.id)collabs.add(p)});});return{...c,collabs:collabs.size};}).sort((a,b)=>b.collabs-a.collabs).slice(0,3);
+    const bridgeBuilders=topCollab.filter(c=>c.collabs>1);
+    return `<div class="animate-fadeIn">
+      <div style="margin-bottom:24px;"><h1 style="font-size:24px;font-weight:700;">Recognition</h1><p style="font-size:14px;color:var(--text-secondary);">Automatically highlighting top collaborators, experimenters, and hidden innovators.</p></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px;">
+        <div class="glass-card" style="padding:24px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:24px;">🏆</span><div><div style="font-size:14px;font-weight:600;">Top Contributors</div><div style="font-size:11px;color:var(--text-muted);">Highest XP earned</div></div></div><div style="display:flex;flex-direction:column;gap:12px;">${topXP.map((c,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-yellow),#f97316);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;">${c.avatar}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">${c.name}</div><div style="font-size:11px;color:var(--text-muted);">${c.team} · Level ${c.level}</div></div><div style="font-size:16px;font-weight:700;color:var(--accent-yellow);">${c.xp}</div></div>`).join('')}</div></div>
+        <div class="glass-card" style="padding:24px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:24px;">🔬</span><div><div style="font-size:14px;font-weight:600;">Experimentation Leaders</div><div style="font-size:11px;color:var(--text-muted);">Most experiments run</div></div></div><div style="display:flex;flex-direction:column;gap:12px;">${topPulse.map(c=>{const exp=state.pulses.filter(p=>p.cId===c.id&&p.experimenting).length;return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;">${c.avatar}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">${c.name}</div><div style="font-size:11px;color:var(--text-muted);">${exp} experiments run</div></div><span style="font-size:13px;color:var(--accent-purple);">🔬</span></div>`;}).join('')}</div></div>
+        <div class="glass-card" style="padding:24px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><span style="font-size:24px;">🤝</span><div><div style="font-size:14px;font-weight:600;">Bridge Builders</div><div style="font-size:11px;color:var(--text-muted);">Most cross-team collaboration</div></div></div><div style="display:flex;flex-direction:column;gap:12px;">${bridgeBuilders.length?bridgeBuilders.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);"><div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent-teal),var(--accent-green));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;">${c.avatar}</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">${c.name}</div><div style="font-size:11px;color:var(--text-muted);">Collaborated with ${c.collabs} different teammates</div></div><span style="font-size:13px;color:var(--accent-teal);">🤝</span></div>`).join(''):'<div style="font-size:13px;color:var(--text-muted);padding:12px;">Not enough collaboration data yet. Encourage cross-team pairing.</div>'}</div></div></div>
+      <div class="glass-card" style="padding:24px;"><div style="font-size:14px;font-weight:600;margin-bottom:12px;">All Contributors</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">${state.contributors.sort((a,b)=>b.xp-a.xp).map((c,i)=>{const pCount=state.pulses.filter(p=>p.cId===c.id).length;return `<div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.02);text-align:center;"><div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:white;margin:0 auto 8px;">${c.avatar}</div><div style="font-size:13px;font-weight:500;">${c.name}</div><div style="font-size:11px;color:var(--text-muted);">Level ${c.level} · ${c.xp} XP</div><div style="font-size:11px;color:var(--text-muted);">${pCount} pulses</div></div>`;}).join('')}</div></div></div>`;
+  }
+
+  renderApp();
+</script>
+</body>
+</html>
+
